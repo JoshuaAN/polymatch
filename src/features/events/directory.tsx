@@ -3,9 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   createColumnHelper,
-  createPaginatedRowModel,
   createSortedRowModel,
-  rowPaginationFeature,
   rowSortingFeature,
   sortFn_text,
   tableFeatures,
@@ -17,8 +15,7 @@ import {
   eventMatches,
 } from "@/features/search/global-search";
 import { Button } from "@/components/ui/controls";
-import { Pagination } from "@/components/pagination";
-import { DirectoryRow } from "@/components/directory-row";
+import { DirectoryRow, useDirectoryScroll } from "@/components/directory-row";
 import Link from "next/link";
 import { Filter } from "@/components/directory-filter";
 import { directoryEvents as events } from "./sample";
@@ -39,10 +36,8 @@ function choices(field: (typeof fields)[number], country: string) {
 
 const features = tableFeatures({
   rowSortingFeature,
-  rowPaginationFeature,
   sortFns: { text: sortFn_text },
   sortedRowModel: createSortedRowModel(),
-  paginatedRowModel: createPaginatedRowModel(),
 });
 const helper = createColumnHelper<typeof features, (typeof events)[number]>();
 const columns = helper.columns([
@@ -52,7 +47,6 @@ const columns = helper.columns([
   helper.accessor("status", { header: "Status", sortFn: "text" }),
 ]);
 const initialState = {
-  pagination: { pageIndex: 0, pageSize: 10 },
   sorting: [{ id: "name", desc: false }],
 };
 export function EventsDirectory() {
@@ -72,15 +66,13 @@ export function EventsDirectory() {
     initialState,
     enableSortingRemoval: false,
     enableMultiSort: false,
-    autoResetPageIndex: true,
   });
-  const { pageIndex, pageSize } = table.state.pagination;
+  const scrollRef = useDirectoryScroll(data, table.state.sorting);
   function change(next: typeof filters) {
     if (next.state && !(next.state in choices("state", next.country))) {
       next = { ...next, state: "" };
     }
     setFilters(next);
-    table.setPageIndex(0);
   }
   function reset() {
     apply("");
@@ -88,7 +80,7 @@ export function EventsDirectory() {
   }
   return (
     <section
-      className="px-4 md:pl-7 md:pr-[30px] pt-8 pb-10"
+      className="directory-list"
       aria-label="Event directory"
     >
       <div className="directory-heading">
@@ -118,6 +110,7 @@ export function EventsDirectory() {
       <p className="scroll-note">Scroll for dates and status →</p>
 
       <div
+        ref={scrollRef}
         className="directory-scroll"
         role="region"
         aria-label="Events"
@@ -148,10 +141,7 @@ export function EventsDirectory() {
                       }
                     >
                       <button
-                        onClick={() => {
-                          table.setPageIndex(0);
-                          h.column.toggleSorting();
-                        }}
+                        onClick={() => h.column.toggleSorting()}
                         type="button"
                         className="hover:text-primary h-full"
                       >
@@ -182,7 +172,7 @@ export function EventsDirectory() {
                   <td>{e.dates}</td>
                   <td
                     className={
-                      e.status === "In progress" ? "text-[#007566]" : undefined
+                      e.status === "In progress" ? "text-live" : undefined
                     }
                   >
                     {e.status}
@@ -204,13 +194,6 @@ export function EventsDirectory() {
           </Button>
         </div>
       )}
-      <Pagination
-        label="Event pages"
-        total={data.length}
-        pageIndex={pageIndex}
-        pageSize={pageSize}
-        go={(i) => table.setPageIndex(i)}
-      />
     </section>
   );
 }

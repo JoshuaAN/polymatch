@@ -19,7 +19,7 @@ export function PopoverContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-50 w-[var(--radix-popover-trigger-width)] min-w-44 border border-rule bg-white shadow-md",
+          "z-50 w-[var(--radix-popover-trigger-width)] min-w-44 border border-rule bg-surface shadow-md",
           className,
         )}
         {...props}

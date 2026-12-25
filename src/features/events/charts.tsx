@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
+import { useChartColors } from "@/components/chart-colors";
 import { init, use as registerCharts } from "echarts/core";
 import { LineChart } from "echarts/charts";
 import { GridComponent, TooltipComponent } from "echarts/components";
@@ -7,8 +8,8 @@ import { SVGRenderer } from "echarts/renderers";
 import type { Game, Standing } from "./snapshot";
 import { ScoreBar, TeamNumber } from "./event-parts";
 registerCharts([LineChart, GridComponent, TooltipComponent, SVGRenderer]);
-const colors = ["#b82a39", "#0057ba"];
 function AlliancePlot({ games }: { games: Game[] }) {
+  const palette = useChartColors();
   const host = useRef<HTMLDivElement>(null);
   const recent = games
     .filter((g) => g[0].startsWith("Q") && typeof g[4] !== "string")
@@ -34,27 +35,30 @@ function AlliancePlot({ games }: { games: Game[] }) {
       ],
       grid: { left: 90, right: 30, top: 12, bottom: 48 },
       textStyle: {
-        fontFamily: getComputedStyle(el).getPropertyValue("--plex"),
-        color: "#506478",
+        fontFamily: getComputedStyle(el).getPropertyValue("--inter"),
+        color: palette.muted,
         fontSize: 13,
         fontWeight: 500,
       },
-      tooltip: { trigger: "axis", confine: true, renderMode: "richText" },
+      tooltip: {
+        trigger: "axis", confine: true, renderMode: "richText",
+        backgroundColor: palette.surface, textStyle: { color: palette.ink },
+      },
       xAxis: {
         type: "category",
         boundaryGap: false,
         data: recent.map((g) => g[0]),
         axisLine: { show: false },
         axisTick: { show: false },
-        axisLabel: { margin: 20, color: "#122334", fontSize: 14, interval: 0 },
-        splitLine: { show: true, lineStyle: { color: "#d6e0ec" } },
+        axisLabel: { margin: 20, color: palette.ink, fontSize: 14, interval: 0 },
+        splitLine: { show: true, lineStyle: { color: palette.grid } },
       },
       yAxis: {
         min: low,
         max: high,
         interval: high - low <= 50 ? 5 : 10,
         axisLabel: { margin: 18, fontSize: 13 },
-        splitLine: { lineStyle: { color: "#c7d1dc" } },
+        splitLine: { lineStyle: { color: palette.grid } },
       },
       series: ["Red", "Blue"].map((name, i) => ({
         name,
@@ -62,7 +66,7 @@ function AlliancePlot({ games }: { games: Game[] }) {
         data: scores.map((s) => s[i]),
         symbol: i ? "rect" : "circle",
         symbolSize: 10,
-        color: colors[i],
+        color: i ? palette.blue : palette.red,
         lineStyle: { width: 3, type: i ? "dashed" : "solid" },
       })),
     });
@@ -72,7 +76,7 @@ function AlliancePlot({ games }: { games: Game[] }) {
       watcher.disconnect();
       chart.dispose();
     };
-  }, [recent, scores]);
+  }, [recent, scores, palette]);
   if (!recent.length)
     return (
       <p className="text-muted mt-8">
@@ -92,7 +96,7 @@ function AlliancePlot({ games }: { games: Game[] }) {
           ref={host}
           aria-hidden
         />
-        <table className="w-full text-sm font-mono font-medium">
+        <table className="w-full text-sm">
           <thead className="sr-only">
             <tr>
               <th>Alliance</th>
@@ -105,7 +109,7 @@ function AlliancePlot({ games }: { games: Game[] }) {
             {["Red", "Blue"].map((name, i) => (
               <tr
                 key={name}
-                style={{ color: colors[i] }}
+                style={{ color: i ? "var(--color-primary)" : "var(--color-alliance-red)" }}
                 className="flex items-center h-10"
               >
                 <th
@@ -139,16 +143,16 @@ export default function Charts({
   standings: Standing[];
 }) {
   return (
-    <div className="grid xl:grid-cols-[62.2%_1fr] mt-2 gap-y-10">
-      <section className="min-w-0 xl:pr-[50px] xl:border-r border-rule">
+    <div className="grid xl:grid-cols-[1.6fr_1fr] border border-rule rounded-lg">
+      <section className="min-w-0 p-4 sm:p-5 xl:border-r border-rule">
         <div className="flex items-center justify-between gap-4 flex-wrap xl:pr-[30px]">
-          <h2 className="text-[21px] font-bold">Alliance scores</h2>
+          <h2 className="font-semibold">Alliance scores</h2>
           <div className="flex gap-8 text-sm font-medium">
             {["Red", "Blue"].map((name, i) => (
               <span
                 key={name}
                 className="flex gap-2 items-center"
-                style={{ color: colors[i] }}
+                style={{ color: i ? "var(--color-primary)" : "var(--color-alliance-red)" }}
               >
                 <span
                   aria-hidden
@@ -171,25 +175,25 @@ export default function Charts({
         <AlliancePlot games={games} />
         {games.length > 0 && (
           <p className="text-muted text-sm mt-10">
-            Final scores only　 /　 Points per alliance
+            Final scores only · Points per alliance
           </p>
         )}
       </section>
-      <section className="xl:pl-[31px] flex flex-col">
-        <h2 className="text-[21px] font-bold">Ranking score</h2>
+      <section className="min-w-0 p-4 sm:p-5 border-rule border-t xl:border-t-0 flex flex-col">
+        <h2 className="font-semibold">Ranking score</h2>
         <p className="text-sm text-muted mt-2">
-          Top ten teams　 /　 Ranking points per match
+          Top ten teams · Ranking points per match
         </p>
         <ol className="mt-6">
           {standings.slice(0, 10).map(([number, , score]) => (
             <li
               key={number}
-              className="grid grid-cols-[54px_1fr_52px] items-center gap-4 h-[47px] font-mono font-medium text-sm"
+              className="grid grid-cols-[54px_1fr_52px] items-center gap-4 h-[47px] text-sm"
             >
               <span>
                 <TeamNumber number={number} />
               </span>
-              <ScoreBar score={score} highlight={number === 254} />
+              <ScoreBar score={score} />
               <span className="text-right">{score.toFixed(2)}</span>
             </li>
           ))}
@@ -201,7 +205,7 @@ export default function Charts({
         )}
         {standings.some((r) => r[0] === 254) && (
           <Link
-            className="text-primary text-sm font-semibold hover:underline mt-auto pt-6"
+            className="text-primary text-sm font-medium hover:underline mt-auto pt-6"
             href="/teams/254"
           >
             View Team 254

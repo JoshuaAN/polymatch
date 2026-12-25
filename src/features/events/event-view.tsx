@@ -26,15 +26,7 @@ function Alliance({ numbers }: { numbers: number[] }) {
       {numbers.map((number, i) => (
         <span key={number}>
           {i > 0 && " · "}
-          <span
-            className={
-              number === 254
-                ? "bg-[#c2f0e3] text-[#004a40] font-semibold py-0.5"
-                : ""
-            }
-          >
-            <TeamNumber number={number} />
-          </span>
+          <TeamNumber number={number} />
         </span>
       ))}
     </>
@@ -53,7 +45,7 @@ function MatchPreview({
       className={
         action
           ? "event-action font-sans"
-          : "font-semibold hover:underline hover:text-primary"
+          : "font-normal hover:underline hover:text-primary"
       }
       label={`Preview ${id}`}
       title={id.startsWith("Q") ? "Qualification " + Number(id.slice(1)) : id}
@@ -122,8 +114,9 @@ function Matches({
   const active = ranges[page];
   return (
     <>
+      <p className="event-scroll-note">Scroll for predictions, scores and times →</p>
       <div
-        className="overflow-x-auto"
+        className="event-scroll"
         tabIndex={0}
         role="region"
         aria-label="Match schedule"
@@ -134,18 +127,20 @@ function Matches({
             upcoming start times
           </caption>
           <colgroup>
-            {[10.6, 21, 19.2, 25.7, 11.5, 12].map((width, i) => (
-              <col key={i} style={{ width: width + "%" }} />
-            ))}
+            <col className="match-id" />
+            <col span={2} className="match-alliance" />
+            <col className="match-prediction" />
+            <col className="match-score" />
+            <col />
           </colgroup>
           <thead>
             <tr>
               <th>Match</th>
-              <th>Red alliance</th>
-              <th>Blue alliance</th>
+              <th><span className="text-alliance-red">Red</span> alliance</th>
+              <th><span className="text-primary">Blue</span> alliance</th>
               <th>
                 <div className="flex justify-between">
-                  <span className="text-[#b82a39]">Red win %</span>
+                  <span className="text-alliance-red">Red win %</span>
                   <span className="text-primary">Blue win %</span>
                 </div>
               </th>
@@ -162,8 +157,8 @@ function Matches({
                     <div className="flex justify-between items-center">
                       <MatchPreview game={game} />
                       {game === next && (
-                        <span className="font-semibold text-xs text-[#00584c]">
-                          NEXT
+                        <span className="font-semibold text-xs text-win">
+                          Next
                         </span>
                       )}
                     </div>
@@ -176,12 +171,12 @@ function Matches({
                   </td>
                   <td>
                     <div className="flex items-center gap-3 lg:gap-5">
-                      <span className="w-9 text-right text-[#b82a39]">
+                      <span className="w-9 text-right text-alliance-red">
                         {p}%
                       </span>
                       <div aria-hidden className="bg-primary h-2 flex-1">
                         <div
-                          className="h-full bg-[#bc3345] border-r-2 border-white"
+                          className="h-full bg-alliance-red border-r-2 border-surface"
                           style={{ width: p + "%" }}
                         />
                       </div>
@@ -267,8 +262,9 @@ function Rankings({ standings }: { standings: Standing[] }) {
     );
   return (
     <>
+      <p className="event-scroll-note">Scroll for ranking scores →</p>
       <div
-        className="overflow-x-auto"
+        className="event-scroll"
         tabIndex={0}
         role="region"
         aria-label="Event rankings"
@@ -292,16 +288,16 @@ function Rankings({ standings }: { standings: Standing[] }) {
             {table.getRowModel().rows.map((row) => {
               const [number, count, score] = row.original;
               return (
-                <tr key={number} className={number === 254 ? "featured" : ""}>
+                <tr key={number}>
                   <td>{row.index + 1}</td>
                   <th scope="row">
                     <TeamNumber number={number} />
                   </th>
                   <td>{count}</td>
                   <td>
-                    <ScoreBar score={score} highlight={number === 254} />
+                    <ScoreBar score={score} />
                   </td>
-                  <td className="font-semibold">{score.toFixed(2)}</td>
+                  <td className="font-normal">{score.toFixed(2)}</td>
                 </tr>
               );
             })}
@@ -340,11 +336,11 @@ export function EventView({
   const completed = games.filter((g) => typeof g[4] !== "string");
   return (
     <>
-      <div className="bg-white flex items-center flex-wrap justify-between px-4 md:pl-7 md:pr-[30px] border-b border-rule">
+      <div className="event-tabs">
         <div
           role="tablist"
           aria-label="Event views"
-          className="flex gap-1 sm:gap-4"
+          className="flex gap-6"
         >
           {tabs.map((name, i) => (
             <button
@@ -370,19 +366,19 @@ export function EventView({
                   document.getElementById("tab-" + index)?.focus();
                 }
               }}
-              className="h-[60px] w-[92px] sm:w-[120px] font-semibold text-muted text-sm sm:text-base border-b-4 border-transparent aria-selected:text-primary aria-selected:border-primary hover:text-primary"
+              className="h-11 font-medium text-muted text-sm border-b-2 border-transparent aria-selected:text-primary aria-selected:border-primary hover:text-primary"
             >
               {name}
             </button>
           ))}
         </div>
-        <span className="py-2 font-mono text-muted text-[13px] whitespace-pre-wrap">
+        <span className="py-2 text-muted text-[13px]">
           {bay
-            ? "Through Q11   /   Updated 09:35 PT"
+            ? "Through Q11 · Updated 09:35 PT"
             : completed.length
               ? "Through " +
                 completed[completed.length - 1][0] +
-                "   /   Sample schedule"
+                " · Sample schedule"
               : "Sample schedule"}
         </span>
       </div>
@@ -394,7 +390,7 @@ export function EventView({
           hidden={tab !== i}
           id={"panel-" + i}
           aria-labelledby={"tab-" + i}
-          className="px-4 md:pl-7 md:pr-[30px] pt-8 pb-10"
+          className="pt-5 pb-10"
         >
           {i === 0 ? (
             <Matches games={games} bay={bay} page={page} setPage={setPage} />

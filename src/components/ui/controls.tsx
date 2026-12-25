@@ -12,7 +12,7 @@ export function Button({
       type={type}
       data-slot="button"
       className={cn(
-        "inline-flex shrink-0 items-center justify-center whitespace-nowrap text-sm font-semibold text-primary transition-colors hover:bg-[#e3edf9] disabled:pointer-events-none disabled:text-[#758394]",
+        "inline-flex shrink-0 items-center justify-center whitespace-nowrap text-sm font-semibold text-primary transition-colors hover:bg-highlight disabled:pointer-events-none disabled:text-[#758394]",
         className,
       )}
       {...props}
@@ -24,7 +24,7 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
     <input
       data-slot="input"
       className={cn(
-        "h-11 w-full min-w-0 rounded-none border border-[#aebecd] bg-white px-[15px] text-[15px] placeholder:text-muted",
+        "h-11 w-full min-w-0 rounded-none border border-[#aebecd] bg-surface px-[15px] text-[15px] placeholder:text-muted",
         className,
       )}
       {...props}

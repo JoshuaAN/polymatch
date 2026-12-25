@@ -26,39 +26,22 @@ export default async function EventPage(props: Props) {
     <DirectoryShell
       title="Events"
       summary={
-        <header className="bg-white border-b border-rule flex flex-wrap justify-between items-center gap-4 min-h-[124px] px-4 md:px-7 py-5">
-          <div>
-            <h1 className="font-bold text-[28px] lg:text-[33px] tracking-[-.03em] leading-tight">
-              {event.name}
-            </h1>
-            <p className="font-mono text-muted text-xs sm:text-sm mt-3 sm:whitespace-pre-wrap">
+        <header className="event-summary">
+          <h1>{event.name}</h1>
+          <div className="event-meta">
+            <p>
+              <span className="min-[841px]:hidden">2025 · Sample data · </span>
               {[
                 event.location,
                 bay ? "Qualifications" : event.dates,
                 bay ? "Pacific time" : event.status,
-              ].join("   /   ")}
+              ].join(" · ")}
             </p>
+            <dl>
+              <div><dt>Completed</dt><dd>{completed}</dd></div>
+              <div><dt>Next</dt><dd>{next?.[0] ?? "—"}</dd></div>
+            </dl>
           </div>
-          <dl className="flex font-mono items-center text-xs text-muted uppercase w-full lg:w-[29.7%] lg:min-w-[245px]">
-            {(
-              [
-                ["Completed", completed],
-                ["Next", next?.[0] ?? "—"],
-              ] as const
-            ).map(([label, value]) => (
-              <div
-                key={label}
-                className="border-l border-rule pl-4 lg:pl-5 w-[30%] lg:w-1/2 py-1.5"
-              >
-                <dt>{label}</dt>
-                <dd
-                  className={`font-semibold text-xl lg:text-[26px] leading-8 mt-1.5 ${label === "Next" ? "text-ink" : "text-primary"}`}
-                >
-                  {value}
-                </dd>
-              </div>
-            ))}
-          </dl>
         </header>
       }
     >

@@ -53,3 +53,15 @@ Reconcile the season and event fixtures before treating the sample values as one
 - [x] Match [Events](screenshots/refinement/events-1440.png) to Teams. Checked 320–1440 px, sorting, search, reset, pagination, event navigation and Teams filters. Check and build passed.
 
 - [x] Add four Events filters with the shared Teams dropdown. Verified combined selections, search, pagination reset, empty results, mobile layout, Teams filters, check and build.
+
+- [x] Add the shared theme switch and theme-aware ECharts. Verified persistence across reloads, mobile widths down to 320px, directory and detail pages, search, filters and live chart switching. Check and build passed. [Dark preview](screenshots/themes/night.png)
+
+- [x] Match [team profiles](screenshots/refinement/profile-1440.png) to directory styling. Verified Team 254 at four widths, both themes, chart keyboard controls, 37 matches and event navigation. Check and build passed.
+
+- [x] Remove the profile breadcrumb and place mobile season metadata beneath the team name. Verified at four widths.
+
+- [x] Reflow profile summary below the title. Verified responsive layouts, both themes and interactions in a clean production build of the same source.
+
+- [x] Replace directory pagination with continuous scrolling. Verified both lists through row 30, sticky headers, search, filtering and sorting at 320, 390 and 1440 px. Build and check passed in a clean copy.
+
+- [x] Restore ten-row directory height while retaining continuous scrolling. Verified both directories at 1440, 390 and 320 px, including single-result searches.

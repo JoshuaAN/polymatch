@@ -44,10 +44,24 @@ Use the [Bay Regional reference](https://www.figma.com/design/5NPUUb0yWeMwTozrrE
 
 Keep the original table, spacing and fonts. Use white surfaces and neutral text from Timing sheet with the original #0057BA accent for active navigation, the sorted column header and current page. The white navigation is shared across routes.
 
-Use regular weight for all Teams row values, medium for headers and pagination, and semibold for the title and sorted header.
+Use regular weight for all Teams row values, medium for headers, and semibold for the title and sorted header.
 
 Team numbers inherit Inter and use near-black text with an underline on hover and keyboard focus.
 
 Teams district and state menus open below the control when space permits. Use a white menu, blue checkmark for selection, pale blue highlight for focus and 44px touch targets.
 
-Events and Teams share heading, count, surface, table and pagination styles. Events keeps its status colors and global search. On narrow screens, show event and location first, then scroll for dates and status.
+Events and Teams share heading, count, surface, table and scrolling styles. Events keeps its status colors and global search. On narrow screens, show event and location first, then scroll for dates and status.
+
+## Color theme
+
+Follow the system preference until the user selects light or dark from the navigation. Persist the choice locally. Dark surfaces use charcoal with blue accents, lighter alliance colors and visible grid lines.
+
+Team profiles use directory surfaces, heading weights, Inter match rows and neutral table headers. A neutral outline identifies the viewed team without implying alliance membership.
+
+Team profiles lead with team number and name. Keep season context in the desktop navigation and beneath the heading on phones.
+
+Team summary metrics pair each label with its value under the team name. Season EPA change appears with the chart.
+
+Teams and Events use continuous scrolling with sticky column headings and a visible result count. This supersedes numbered directory pagination.
+
+Cap both directory scroll regions at the header plus ten standard rows, with shorter lists shrinking to fit.

@@ -1,3 +1,4 @@
+import { ThemeProvider } from "next-themes";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
@@ -26,8 +27,12 @@ export const metadata: Metadata = { title: "Teams · polymatch" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={inter.variable + " " + plex.variable}>
-      <body>{children}</body>
+    <html lang="en" suppressHydrationWarning className={inter.variable + " " + plex.variable}>
+      <body>
+        <ThemeProvider storageKey="polymatch-theme" defaultTheme="system">
+          {children}
+        </ThemeProvider>
+      </body>
     </html>
   );
 }

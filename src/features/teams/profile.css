@@ -1,11 +1,6 @@
 .team-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  padding: 28px 0;
+  padding: 28px 0 20px;
 }
-.team-summary nav,
 .match-history header p,
 .event-record span,
 .team-summary dt,
@@ -19,29 +14,48 @@
   font-size: 30px;
   line-height: 1.2;
   letter-spacing: -0.03em;
-  font-weight: 720;
-  margin-top: 6px;
+  font-weight: 600;
   overflow-wrap: anywhere;
 }
 .team-summary dl {
-  display: grid;
-  grid-template-columns: auto auto auto auto;
-  gap: clamp(24px, 4vw, 72px);
-  text-align: right;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 32px;
+  margin-top: 12px;
+}
+.team-summary dl > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
   white-space: nowrap;
 }
 .team-summary dd {
-  font-size: 25px;
-  font-weight: 680;
-  letter-spacing: -0.025em;
+  font-size: 16px;
+  font-weight: 500;
 }
-.team-summary dl div:nth-child(2) dd {
+.trend-heading {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+.trend-heading .delta {
   color: var(--color-primary);
+  font-size: 13px;
 }
-.team-summary dd.delta {
-  font-size: 12px;
-  letter-spacing: 0;
-  font-weight: 550;
+@media (max-width: 760px) {
+  .team-summary dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 8px 16px;
+  }
+  .team-summary dl > div {
+    gap: 6px;
+  }
+  .team-summary dd {
+    font-size: 15px;
+  }
 }
 .performance {
   display: grid;
@@ -52,14 +66,14 @@
 }
 .performance section {
   min-width: 0;
-  padding: 24px;
+  padding: 20px;
 }
 .performance section + section {
   border-left: 1px solid var(--color-rule);
 }
 .performance h2,
 .match-history h2 {
-  font-weight: 680;
+  font-weight: 600;
   line-height: 24px;
 }
 .performance p {
@@ -79,19 +93,23 @@
 .profile-table {
   width: 100%;
   table-layout: fixed;
-  font-size: 14px;
+  font-size: 15px;
   white-space: nowrap;
 }
 .profile-table tr {
   border-bottom: 1px solid var(--color-rule);
 }
 .profile-table thead th {
-  height: 38px;
+  height: 40px;
   color: var(--color-muted);
   font-size: 13px;
+  font-weight: 500;
 }
-.profile-table th {
-  font-weight: 550;
+.profile-table tbody th {
+  font-weight: 400;
+}
+.profile-table tbody tr:hover {
+  background: var(--color-highlight);
 }
 .phases {
   margin-top: 20px;
@@ -105,18 +123,16 @@
   width: 30%;
 }
 .phases td {
-  height: 46px;
+  height: 48px;
 }
 .phases td:last-child {
   color: var(--color-win);
-  font-weight: 600;
 }
 .phases tbody tr:last-child {
-  border-top: 2px solid var(--color-control);
   border-bottom: none;
 }
 .phases tbody tr:last-child > * {
-  font-weight: 750;
+  font-weight: 500;
 }
 .match-history {
   padding: 24px 0 44px;
@@ -145,11 +161,12 @@
   gap: 12px;
 }
 .event-record strong {
-  font-size: 17px;
+  font-size: 16px;
+  font-weight: 500;
 }
 .match-history a {
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
 }
 .match-history [role="region"] {
   border: 1px solid var(--color-rule);
@@ -165,11 +182,11 @@
 .games td {
   height: 48px;
 }
-.games tr:last-child {
+.games tbody tr:last-child {
   border-bottom: 0;
 }
-.games tbody tr:hover {
-  background: var(--color-quiet);
+.games .final-score strong {
+  font-weight: 600;
 }
 .games :is(th, td):nth-child(n + 4) {
   text-align: center;
@@ -177,7 +194,7 @@
 .alliance {
   display: flex;
   gap: 4px;
-  font: 500 14px var(--plex);
+  font-weight: 400;
 }
 .alliance span {
   width: 48px;
@@ -185,8 +202,10 @@
   padding: 4px 0;
 }
 .alliance .viewed {
-  font-weight: 700;
-  outline: 1.5px solid var(--color-ink);
+  font-weight: 500;
+  color: var(--color-identity);
+  background: var(--color-quiet);
+  outline: 1px solid var(--color-muted);
   outline-offset: -1px;
   border-radius: 5px;
 }
@@ -200,7 +219,6 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  font-weight: 600;
 }
 .forecast > span:not([aria-hidden]) {
   width: 40px;
@@ -210,15 +228,6 @@
   word-spacing: 4px;
 }
 @media (max-width: 980px) {
-  .team-summary {
-    align-items: stretch;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .team-summary dl {
-    text-align: left;
-    justify-content: space-between;
-  }
   .performance {
     grid-template-columns: 1fr;
   }
@@ -227,26 +236,16 @@
     border-top: 1px solid var(--color-rule);
   }
 }
-@media (max-width: 760px) {
+@media (max-width: 840px) {
   .team-summary {
-    padding: 6px 0 20px;
+    padding: 16px 0 20px;
   }
-  .team-summary nav {
-    display: none;
+  .team-summary .mobile-season {
+    margin: 4px 0 0;
   }
   .team-summary h1 {
     font-size: 26px;
     margin: 0;
-  }
-  .team-summary dl {
-    grid-template-columns: 1fr 1.3fr;
-    gap: 12px 16px;
-  }
-  .team-summary dd {
-    font-size: 21px;
-  }
-  .team-summary dd.delta {
-    white-space: normal;
   }
   .performance section {
     padding: 16px;
@@ -276,6 +275,7 @@
     width: 100%;
   }
   .games {
+    font-size: 14px;
     display: block;
     min-width: 0;
   }
@@ -333,7 +333,7 @@
     display: block;
     color: var(--color-muted);
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 500;
     margin-bottom: 4px;
   }
   .alliance {

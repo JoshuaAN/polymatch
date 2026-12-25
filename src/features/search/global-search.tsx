@@ -38,7 +38,7 @@ export function AppliedSearch() {
       type="button"
       onClick={() => apply("")}
       aria-label={`Clear search for ${query}`}
-      className="mb-5 flex max-w-full items-center gap-3 bg-[#e3edf9] text-primary py-2 px-3 text-sm"
+      className="mb-5 flex max-w-full items-center gap-3 bg-highlight text-primary py-2 px-3 text-sm"
     >
       <span className="truncate">Results for “{query}”</span>
       <X size={16} className="shrink-0" aria-hidden />
@@ -155,7 +155,7 @@ export function GlobalSearch({ directory }: { directory?: Directory }) {
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}
-        className="global-search text-ink bg-white backdrop:bg-[#10233766]"
+        className="global-search text-ink bg-surface backdrop:bg-[#10233766]"
       >
         {open && (
           <Command
@@ -243,7 +243,7 @@ export function GlobalSearch({ directory }: { directory?: Directory }) {
                     apply(text.trim());
                     close();
                   }}
-                  className="sticky bottom-0 bg-white text-primary font-medium border-t border-rule"
+                  className="sticky bottom-0 bg-surface text-primary font-medium border-t border-rule"
                 >
                   Filter {directory} directory ({count})
                 </Command.Item>

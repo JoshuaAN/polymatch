@@ -3,9 +3,7 @@
 import { useMemo, useState } from "react";
 import {
   createColumnHelper,
-  createPaginatedRowModel,
   createSortedRowModel,
-  rowPaginationFeature,
   rowSortingFeature,
   sortFn_text,
   sortFn_alphanumeric,
@@ -20,8 +18,7 @@ import {
 import { Button } from "@/components/ui/controls";
 import { metric } from "./format";
 import { Filter } from "@/components/directory-filter";
-import { Pagination } from "@/components/pagination";
-import { DirectoryRow } from "@/components/directory-row";
+import { DirectoryRow, useDirectoryScroll } from "@/components/directory-row";
 import Link from "next/link";
 import { teams, type Team } from "./sample";
 
@@ -47,10 +44,8 @@ const states = {
 
 const features = tableFeatures({
   rowSortingFeature,
-  rowPaginationFeature,
   sortFns: { text: sortFn_text, alphanumeric: sortFn_alphanumeric },
   sortedRowModel: createSortedRowModel(),
-  paginatedRowModel: createPaginatedRowModel(),
 });
 const helper = createColumnHelper<typeof features, Team>();
 const columns = helper.columns([
@@ -65,7 +60,6 @@ const columns = helper.columns([
 ]);
 
 const initialState = {
-  pagination: { pageIndex: 0, pageSize: 10 },
   sorting: [{ id: "epa", desc: true }],
 };
 const emptyFilters = { district: "", state: "" };
@@ -89,20 +83,15 @@ export function TeamsDirectory() {
     initialState,
     enableSortingRemoval: false,
     enableMultiSort: false,
-    autoResetPageIndex: true,
   });
-  const { pageIndex, pageSize } = table.state.pagination;
-  function change(next: typeof filters) {
-    setFilters(next);
-    table.setPageIndex(0);
-  }
+  const scrollRef = useDirectoryScroll(data, table.state.sorting);
   const reset = () => {
     apply("");
-    change(emptyFilters);
+    setFilters(emptyFilters);
   };
   return (
     <section
-      className="px-4 md:pl-7 md:pr-[30px] pt-8 pb-10"
+      className="directory-list"
       aria-label="Team rankings"
     >
       <div className="directory-heading">
@@ -118,13 +107,13 @@ export function TeamsDirectory() {
           label="district"
           options={districts}
           value={district}
-          onChange={(district) => change({ ...filters, district })}
+          onChange={(district) => setFilters({ ...filters, district })}
         />
         <Filter
           label="state"
           options={states}
           value={state}
-          onChange={(state) => change({ ...filters, state })}
+          onChange={(state) => setFilters({ ...filters, state })}
         />
         {(district || state || query) && (
           <Button
@@ -137,6 +126,7 @@ export function TeamsDirectory() {
       </div>
       <p className="scroll-note">Scroll for scoring details and record →</p>
       <div
+        ref={scrollRef}
         className="directory-scroll"
         role="region"
         aria-label="Ranked teams, scroll for scoring details and record"
@@ -169,10 +159,7 @@ export function TeamsDirectory() {
                       }
                     >
                       <button
-                        onClick={() => {
-                          table.setPageIndex(0);
-                          h.column.toggleSorting();
-                        }}
+                        onClick={() => h.column.toggleSorting()}
                         type="button"
                         className="hover:text-primary h-full"
                       >
@@ -226,13 +213,6 @@ export function TeamsDirectory() {
           </Button>
         </div>
       )}
-      <Pagination
-        label="Team pages"
-        total={data.length}
-        pageIndex={pageIndex}
-        pageSize={pageSize}
-        go={(i) => table.setPageIndex(i)}
-      />
     </section>
   );
 }

@@ -46,24 +46,16 @@ export function Profile({ team: t }: { team: Team }) {
       summary={
         <header className="team-summary">
           <div>
-            <nav aria-label="Breadcrumb">
-              <Link href="/teams" className="text-primary hover:underline">
-                Teams
-              </Link>{" "}
-              / 2025
-            </nav>
             <h1>
               {t.team} · {t.name}
             </h1>
+            <p className="mobile-season">2025 · Sample data</p>
           </div>
           <dl>
             {metrics.map(([label, value]) => (
               <div key={label}>
                 <dt>{label}</dt>
                 <dd>{value}</dd>
-                {label === "EPA" && change !== "—" && (
-                  <dd className="delta">{change} since season start</dd>
-                )}
               </div>
             ))}
           </dl>
@@ -72,7 +64,12 @@ export function Profile({ team: t }: { team: Team }) {
     >
       <div className="performance">
         <section>
-          <h2>EPA by match</h2>
+          <div className="trend-heading">
+            <h2>EPA by match</h2>
+            {change !== "—" && (
+              <span className="delta">{change} since season start</span>
+            )}
+          </div>
           <p>
             {count} matches · EPA sampled every second match through M{last}
           </p>
@@ -205,7 +202,7 @@ export function Profile({ team: t }: { team: Team }) {
                               className="flex-1 h-2 rounded-sm overflow-hidden bg-primary"
                             >
                               <span
-                                className="block h-full bg-[#bc3345] border-r-2 border-white"
+                                className="block h-full bg-alliance-red border-r-2 border-surface"
                                 style={{ width: chance + "%" }}
                               />
                             </span>
@@ -221,9 +218,9 @@ export function Profile({ team: t }: { team: Team }) {
                         <td
                           className={
                             results[i] === "Win"
-                              ? "text-[#007566]"
+                              ? "text-live"
                               : results[i] === "Loss"
-                                ? "text-[#b82a39]"
+                                ? "text-alliance-red"
                                 : ""
                           }
                         >

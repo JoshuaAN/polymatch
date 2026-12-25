@@ -13,17 +13,11 @@ export function TeamNumber({ number }: { number: number }) {
     <>{number}</>
   );
 }
-export function ScoreBar({
-  score,
-  highlight = false,
-}: {
-  score: number;
-  highlight?: boolean;
-}) {
+export function ScoreBar({ score }: { score: number }) {
   return (
-    <div aria-hidden className="w-full h-2.5 bg-[#e6ecf2]">
+    <div aria-hidden className="w-full h-2 bg-track">
       <div
-        className={highlight ? "h-full bg-primary" : "h-full bg-[#506c88]"}
+        className="h-full bg-primary"
         style={{ width: Math.min(100, score * 25) + "%" }}
       />
     </div>

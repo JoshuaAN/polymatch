@@ -31,7 +31,7 @@ export function Preview({
       <dialog
         ref={dialog}
         aria-labelledby={title}
-        className="fixed m-auto w-[min(92vw,460px)] p-6 text-left font-sans text-ink bg-white backdrop:bg-[#10233766] whitespace-normal"
+        className="fixed m-auto w-[min(92vw,460px)] p-6 text-left font-sans text-ink bg-surface backdrop:bg-[#10233766] whitespace-normal"
       >
         <div className="flex items-center justify-between">
           <span className="text-xs font-mono text-muted">

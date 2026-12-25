@@ -33,8 +33,8 @@ Keep upcoming matches on the event schedule only. Stack played matches by event,
 
 Use the event schedule’s red and blue win percentages and proportional bars for completed team matches. Keep the pre-match prediction separate from the outcome.
 
-## Teams directory pagination
+## Directory scrolling
 
-Show ten teams per page. Place the visible range, total, Previous, numbered pages and Next at the bottom right. Highlight the current page and disable navigation beyond the first or last page.
+Teams and Events show all matching results in one continuously scrollable table. Keep headers visible and return to the first row when sorting, searching or changing filters.
 
 Events combines week, country, state or province, and district with global search. Country limits the state options. Clear filters preserves search. The illustrative 2025 snapshot uses its own start dates with [FIRST week numbering](https://frc-events.firstinspires.org/2025/Events/EventList?filter=week2) and a separate Championship option. District membership is sample metadata, independent of host location.

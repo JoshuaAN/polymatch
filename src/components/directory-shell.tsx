@@ -1,3 +1,4 @@
+import { ThemeToggle } from "./theme-toggle";
 import { GlobalSearch, SearchScope } from "@/features/search/global-search";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -34,10 +35,13 @@ export function DirectoryShell({
             <strong>2025</strong>
             <span>Sample data</span>
           </div>
+          <ThemeToggle />
         </div>
       </div>
       <main className="site-width">
-        <p className="mobile-season">2025 · Sample data</p>
+        {!summary && (
+          <p className="mobile-season">2025 · Sample data</p>
+        )}
         {summary}
         {children}
       </main>

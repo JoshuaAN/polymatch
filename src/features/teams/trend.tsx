@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useChartColors } from "@/components/chart-colors";
 import { init, use as registerCharts } from "echarts/core";
 import { LineChart } from "echarts/charts";
 import { GridComponent } from "echarts/components";
@@ -9,6 +10,7 @@ registerCharts([LineChart, GridComponent, SVGRenderer]);
 export function Trend({ values }: { values: number[] }) {
   const last = values.length - 1;
   const max = Math.ceil((Math.max(...values) + 1) / 2) * 2;
+  const palette = useChartColors();
   const host = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(last);
   const chart = useRef<ReturnType<typeof init> | null>(null);
@@ -29,7 +31,7 @@ export function Trend({ values }: { values: number[] }) {
     chart.current?.setOption({
       animation: false,
       grid: { left: 34, right: 22, top: 12, bottom: 32 },
-      textStyle: { fontFamily: font, color: "#506478", fontWeight: 500 },
+      textStyle: { fontFamily: font, color: palette.muted, fontWeight: 500 },
       xAxis: {
         type: "category",
         boundaryGap: false,
@@ -43,7 +45,7 @@ export function Trend({ values }: { values: number[] }) {
               (step) => Math.round(last * step) === i,
             ),
           color: (_: string, i: number) =>
-            i === index ? "#0057ba" : "#506478",
+            i === index ? palette.blue : palette.muted,
           hideOverlap: true,
         },
         splitLine: { show: false },
@@ -53,7 +55,7 @@ export function Trend({ values }: { values: number[] }) {
         max,
         interval: 2,
         axisLabel: { margin: 12 },
-        splitLine: { lineStyle: { color: "#e2e9ef" } },
+        splitLine: { lineStyle: { color: palette.grid } },
       },
       series: [
         {
@@ -63,13 +65,13 @@ export function Trend({ values }: { values: number[] }) {
           symbolSize: (_: number, params: { dataIndex: number }) =>
             params.dataIndex === last ? 9 : 0,
           showAllSymbol: true,
-          color: "#0057ba",
+          color: palette.blue,
           lineStyle: { width: 2.5 },
           data: values,
         },
       ],
     });
-  }, [index, values, last, max]);
+  }, [index, values, last, max, palette]);
   const percent = (index / last) * 100;
   const label = `M${(index + 1) * 2}   ${values[index].toFixed(1)} EPA`;
   return (
@@ -81,7 +83,7 @@ export function Trend({ values }: { values: number[] }) {
           style={{ left: percent + "%" }}
         >
           <span
-            className="absolute -translate-x-1/2 -translate-y-1/2 size-3.5 bg-white border-4 border-primary rounded-full"
+            className="absolute -translate-x-1/2 -translate-y-1/2 size-3.5 bg-surface border-4 border-primary rounded-full"
             style={{ top: (max - values[index]) * 10 + "%" }}
           />
         </div>
