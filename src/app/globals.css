@@ -1,1 +1,160 @@
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--inter), sans-serif;
+  --font-mono: var(--plex), monospace;
+  --color-ink: #122334;
+  --color-muted: #506478;
+  --color-primary: #0057ba;
+  --color-rule: #c7d1dc;
+}
+
+body {
+  @apply font-sans antialiased text-ink bg-[#f8fafc];
+}
+button:enabled {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid #0082cf;
+  outline-offset: 2px;
+}
+.directory-filters {
+  display: grid;
+  grid-template-columns: 459fr 274fr 266fr 122fr;
+  gap: 22px;
+  align-items: center;
+}
+.chevron {
+  display: flex;
+  width: 10px;
+  height: 5px;
+  flex: none;
+}
+.chevron::before,
+.chevron::after {
+  content: "";
+  flex: 0 0 7.071px;
+  margin-inline: -1.0355px;
+  height: 5px;
+  background: no-repeat center / 7.071px 1.5px;
+  transform: rotate(45deg);
+  background-image: url("/teams/chevron-left.svg");
+}
+.chevron::after {
+  transform: rotate(-45deg);
+  background-image: url("/teams/chevron-right.svg");
+}
+.rankings {
+  @apply font-mono font-medium text-sm w-full table-fixed whitespace-nowrap;
+  min-width: 1050px;
+  border-collapse: separate;
+  border-spacing: 0;
+  border-bottom: 1px solid var(--color-rule);
+  text-align: right;
+}
+
+.rankings th,
+.rankings td {
+  padding-right: 1.2%;
+  border-top: 1px solid var(--color-rule);
+  padding-bottom: 2px;
+}
+.rankings :is(th, td):first-child {
+  text-align: left;
+  padding-left: 1.2%;
+}
+.rankings :is(th, td):nth-child(3) {
+  text-align: left;
+  padding-left: 2.78%;
+  padding-right: 0;
+}
+.rankings th button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.rankings th {
+  position: relative;
+  padding-bottom: 0;
+  height: 33px;
+  background: #e6ecf2;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+.rankings th button:focus-visible {
+  outline-offset: -2px;
+}
+.rankings td {
+  height: 53px;
+}
+.rankings td:first-child {
+  font-weight: 600;
+}
+.rankings tbody tr {
+  position: relative;
+}
+.rankings tbody tr:hover,
+.rankings tbody tr:focus-within {
+  background: #edf3fa;
+}
+.team-link {
+  @apply text-primary underline underline-offset-2;
+}
+.team-link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 33px;
+  flex-wrap: wrap;
+}
+.pagination button {
+  height: 42px;
+  border: 1px solid #bbcbdc;
+}
+.pagination button:disabled {
+  border-color: transparent;
+}
+.pagination [aria-current] {
+  background: var(--color-primary);
+  color: white;
+  border-color: var(--color-primary);
+}
+@media (max-width: 1060px) {
+  .directory-filters {
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .directory-filters input {
+    grid-column: 1/-1;
+  }
+  .directory-filters > button:last-child {
+    grid-column: 2;
+  }
+}
+@media (max-width: 640px) {
+  .pagination span {
+    width: 100%;
+    text-align: right;
+    margin: 0 0 8px;
+  }
+  .pagination {
+    justify-content: center;
+  }
+  .pagination button {
+    width: 36px;
+  }
+  .pagination button:first-of-type {
+    width: 78px;
+  }
+  .pagination button:last-of-type {
+    width: 62px;
+  }
+}
