@@ -65,3 +65,9 @@ Team summary metrics pair each label with its value under the team name. Season 
 Teams and Events use continuous scrolling with sticky column headings and a visible result count. This supersedes numbered directory pagination.
 
 Cap both directory scroll regions at the header plus ten standard rows, with shorter lists shrinking to fit.
+
+Event profiles lead with the event name and inline details. Tables use Inter, neutral rules and a highlight for the next match. Keep the three tabs and event-specific range navigation.
+
+Use #f5f5f4 and #212327 for the shared light and dark navigation backgrounds.
+
+Keep event tab footers free of explanatory text. Retain range controls and match actions.

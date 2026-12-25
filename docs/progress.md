@@ -65,3 +65,9 @@ Reconcile the season and event fixtures before treating the sample values as one
 - [x] Replace directory pagination with continuous scrolling. Verified both lists through row 30, sticky headers, search, filtering and sorting at 320, 390 and 1440 px. Build and check passed in a clean copy.
 
 - [x] Restore ten-row directory height while retaining continuous scrolling. Verified both directories at 1440, 390 and 320 px, including single-result searches.
+
+- [x] Align event profiles with Teams and Events. Verified three tabs at 320, 390, 1024 and 1440 px, theme switching, range controls and preview. Lint, types and build passed in a clean copy.
+
+- [x] Shade shared navigation and verify [both themes](screenshots/themes/navbar.png). Check and build passed.
+
+- [x] Remove footer hints on Matches, Rankings and Charts. Check and production build passed.

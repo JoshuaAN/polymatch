@@ -173,11 +173,6 @@ export default function Charts({
             : "Completed qualifications"}
         </p>
         <AlliancePlot games={games} />
-        {games.length > 0 && (
-          <p className="text-muted text-sm mt-10">
-            Final scores only · Points per alliance
-          </p>
-        )}
       </section>
       <section className="min-w-0 p-4 sm:p-5 border-rule border-t xl:border-t-0 flex flex-col">
         <h2 className="font-semibold">Ranking score</h2>

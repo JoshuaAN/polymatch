@@ -224,10 +224,6 @@ function Matches({
           select={setPage}
         />
       </div>
-      <p className="text-[13px] mt-1.5 text-muted">
-        Pre-match win probabilities exclude ties. Completed matches retain their
-        original forecast.
-      </p>
     </>
   );
 }
@@ -308,10 +304,6 @@ function Rankings({ standings }: { standings: Standing[] }) {
         <span>
           Ranks {labels[pageIndex]} of {standings.length}
         </span>
-        <p className="font-sans">
-          RS = ranking points per match. Equal scores follow the event’s
-          published order.
-        </p>
         <RangeNav
           name="Rank ranges"
           labels={labels}
