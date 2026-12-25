@@ -16,3 +16,23 @@ The goal is to help FRC teams interpret performance and prepare for competition.
 ## First planning session
 
 Choose a primary user, one competition decision to support, and a target season. Define how to tell whether that user can make the decision successfully. Agree on a first release and explicitly defer the remaining capabilities.
+
+## Global search
+
+Search teams by name or number and events by name, code or location from the shared navigation. Show grouped results as the user types. Support Command+K and Ctrl+K. From either directory, allow applying the query to its table and clearing it independently of district and state filters.
+
+## Individual event navigation
+
+Each event has three selectable tabs for Matches, Rankings and Charts.
+
+The event Matches tab shows each alliance’s predicted win percentage alongside a proportional bar. Keep pre-match forecasts separate from final scores.
+
+## Team profile
+
+Keep upcoming matches on the event schedule only. Stack played matches by event, newest event first, below the team statistics. Include both alliances, final scores and the team’s result. Omit the historical performance section.
+
+Use the event schedule’s red and blue win percentages and proportional bars for completed team matches. Keep the pre-match prediction separate from the outcome.
+
+## Teams directory pagination
+
+Show ten teams per page. Place the visible range, total, Previous, numbered pages and Next at the bottom right. Highlight the current page and disable navigation beyond the first or last page.

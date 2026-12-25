@@ -1,0 +1,74 @@
+.profile-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.profile-title h2 {
+  font-weight: 700;
+}
+.profile-title span {
+  font: 500 13px var(--plex);
+  color: var(--color-muted);
+  white-space: pre;
+}
+.profile-table {
+  width: 100%;
+  table-layout: fixed;
+  font: 500 14px var(--plex);
+  white-space: nowrap;
+}
+.profile-table tr {
+  border-bottom: 1px solid var(--color-rule);
+}
+.profile-table thead {
+  background: #e6ecf2;
+  color: var(--color-muted);
+  text-transform: uppercase;
+  font-size: 12px;
+}
+.profile-table thead th {
+  font-weight: 500;
+  height: 33px;
+}
+.profile-table tbody th {
+  font-weight: 600;
+}
+.phases :is(th, td) {
+  text-align: right;
+  padding: 0 6px;
+}
+.phases th:first-child {
+  text-align: left;
+  width: 28%;
+}
+.phases td {
+  height: 53px;
+}
+.phases tbody tr:last-child {
+  font-weight: 600;
+}
+.games {
+  min-width: 960px;
+  text-align: left;
+}
+.games :is(th, td) {
+  padding: 0 1.55%;
+}
+.games thead th {
+  height: 38px;
+}
+.games td {
+  height: 50px;
+}
+.games :is(th, td):last-child {
+  text-align: right;
+  font-weight: 600;
+}
+.games :is(th, td):nth-child(5) {
+  text-align: center;
+}
+.games tbody tr:hover {
+  background: #edf3fa;
+}

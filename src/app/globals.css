@@ -21,7 +21,7 @@ button:enabled {
 }
 .directory-filters {
   display: grid;
-  grid-template-columns: 459fr 274fr 266fr 122fr;
+  grid-template-columns: minmax(0, 274px) minmax(0, 266px) auto;
   gap: 22px;
   align-items: center;
 }
@@ -47,7 +47,7 @@ button:enabled {
 }
 .rankings {
   @apply font-mono font-medium text-sm w-full table-fixed whitespace-nowrap;
-  min-width: 1050px;
+  min-width: 880px;
   border-collapse: separate;
   border-spacing: 0;
   border-bottom: 1px solid var(--color-rule);
@@ -64,10 +64,16 @@ button:enabled {
   text-align: left;
   padding-left: 1.2%;
 }
-.rankings :is(th, td):nth-child(3) {
+.rankings:not(.events) :is(th, td):nth-child(3) {
   text-align: left;
   padding-left: 2.78%;
   padding-right: 0;
+}
+.rankings.events :is(th, td) {
+  padding-right: 1.4%;
+}
+.rankings.events :is(th, td):first-child {
+  padding-left: 1.4%;
 }
 .rankings th button::after {
   content: "";
@@ -99,7 +105,9 @@ button:enabled {
 .rankings tbody tr:focus-within {
   background: #edf3fa;
 }
-.team-link {
+.rankings
+  tr:is(:hover, :has(.team-link:focus-visible))
+  :is(.team-link, .team-name) {
   @apply text-primary underline underline-offset-2;
 }
 .team-link::after {
@@ -108,6 +116,7 @@ button:enabled {
   inset: 0;
 }
 .pagination {
+  min-height: 42px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -132,11 +141,8 @@ button:enabled {
     grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
-  .directory-filters input {
-    grid-column: 1/-1;
-  }
   .directory-filters > button:last-child {
-    grid-column: 2;
+    grid-column: 1/-1;
   }
 }
 @media (max-width: 640px) {
@@ -157,4 +163,21 @@ button:enabled {
   .pagination button:last-of-type {
     width: 62px;
   }
+}
+.search-palette [cmdk-group] {
+  border-top: 1px solid var(--color-rule);
+  padding-bottom: 2px;
+}
+.search-palette [cmdk-group-heading] {
+  @apply uppercase text-muted text-xs font-mono px-5 pt-2.5 h-9;
+}
+.search-palette [cmdk-item] {
+  @apply flex items-center px-5 min-h-[42px] text-sm py-2 cursor-pointer;
+}
+.search-palette [cmdk-item][aria-selected="true"] {
+  background: #e3edf9;
+}
+
+.search-palette [cmdk-input]:focus-visible {
+  outline: none;
 }
