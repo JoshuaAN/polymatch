@@ -94,9 +94,6 @@ button:enabled {
   :is(.team-link, .team-name) {
   @apply text-primary underline underline-offset-2;
 }
-.mobile-season {
-  display: none;
-}
 .site-width {
   width: min(1280px, 100% - 80px);
   margin-inline: auto;
@@ -109,7 +106,6 @@ button:enabled {
 }
 .site-bar .site-width,
 .site-bar nav,
-.season,
 .search-trigger {
   display: flex;
   align-items: center;
@@ -167,24 +163,6 @@ button:enabled {
 }
 .search-trigger:hover {
   background: var(--color-quiet);
-}
-.season {
-  gap: 16px;
-  font-size: 14px;
-}
-.season span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  color: var(--color-neutral-muted);
-}
-.season span:before {
-  content: "";
-  width: 7px;
-  height: 7px;
-  border-radius: 100%;
-  background: var(--color-primary);
 }
 .directory-list {
   display: flex;
@@ -256,16 +234,6 @@ main h2 {
   }
   .search-trigger span {
     display: none;
-  }
-  .season {
-    display: none;
-  }
-  .mobile-season {
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--color-muted);
-    display: block;
-    margin: 12px 0;
   }
 }
 @media (max-width: 410px) {
@@ -480,8 +448,7 @@ body:has(.directory-heading, .team-summary, .event-summary) {
 }
 @media (max-width: 840px) {
   .directory-list {
-    max-height: calc(100dvh - 102px);
-    padding-top: 4px;
+    padding-top: 16px;
   }
   .directory-heading {
     margin: 0 0 16px;
@@ -624,5 +591,40 @@ body:has(.directory-heading, .team-summary, .event-summary) {
   }
   .search-palette [cmdk-item] {
     font-size: 14px;
+  }
+}
+
+.site-bar .season-picker {
+  height: 36px;
+  min-height: 36px;
+  flex-shrink: 0;
+  font-weight: 500;
+  padding-inline: 10px;
+}
+.site-bar nav + .season-picker {
+  margin-left: auto;
+}
+.season-menu.team-filter-menu {
+  width: 112px;
+}
+@media (max-width: 480px) {
+  .site-bar .site-width {
+    width: calc(100% - 32px);
+    height: auto;
+    flex-wrap: wrap;
+    gap: 0 8px;
+    padding-top: 8px;
+  }
+  .site-bar nav {
+    order: 1;
+    height: 40px;
+    width: 100%;
+    gap: 24px;
+  }
+  .site-bar nav a {
+    padding-inline: 0;
+  }
+  .directory-list {
+    max-height: calc(100dvh - 88px);
   }
 }

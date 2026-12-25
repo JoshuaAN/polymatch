@@ -71,3 +71,7 @@ Event profiles lead with the event name and inline details. Tables use Inter, ne
 Use #f5f5f4 and #212327 for the shared light and dark navigation backgrounds.
 
 Keep event tab footers free of explanatory text. Retain range controls and match actions.
+
+Event Matches uses a continuous schedule up to ten rows high, initially centered on the next scheduled match. Open previews from match IDs and omit the Matches footer. Only Rankings retains range controls.
+
+The navigation season picker replaces the sample label. Keep the selection per browser tab. The sample only covers 2025, so other years show an empty state with a return action.

@@ -2,7 +2,7 @@
 import { FinalScore } from "@/components/final-score";
 import { ScoreBar, TeamNumber } from "./event-parts";
 import dynamic from "next/dynamic";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   createColumnHelper,
   createPaginatedRowModel,
@@ -32,21 +32,11 @@ function Alliance({ numbers }: { numbers: number[] }) {
     </>
   );
 }
-function MatchPreview({
-  game,
-  action = false,
-}: {
-  game: Game;
-  action?: boolean;
-}) {
+function MatchPreview({ game }: { game: Game }) {
   const [id, r, b, p, outcome] = game;
   return (
     <Preview
-      className={
-        action
-          ? "event-action font-sans"
-          : "font-normal hover:underline hover:text-primary"
-      }
+      className="font-normal hover:underline hover:text-primary"
       label={`Preview ${id}`}
       title={id.startsWith("Q") ? "Qualification " + Number(id.slice(1)) : id}
       details={[
@@ -59,7 +49,6 @@ function MatchPreview({
           : ["Final score", outcome.join(" – ")],
       ]}
     >
-      {action ? "Preview " : ""}
       {id}
     </Preview>
   );
@@ -90,33 +79,27 @@ function RangeNav({
     </nav>
   );
 }
-function Matches({
-  games,
-  bay,
-  page,
-  setPage,
-}: {
-  games: Game[];
-  bay: boolean;
-  page: number;
-  setPage: (i: number) => void;
-}) {
+function Matches({ games, bay }: { games: Game[]; bay: boolean }) {
   const next = games.find((g) => typeof g[4] === "string");
-  const starts = bay
-    ? [0, 5, 15, 25, 35]
-    : Array.from({ length: Math.ceil(games.length / 10) }, (_, i) => i * 10);
-  const ranges = starts.map((start, i) => games.slice(start, starts[i + 1]));
-  const labels = ranges.map((group) =>
-    [group[0][0], group[group.length - 1][0]]
-      .map((id) => id.replace(/^Q/, ""))
-      .join("–"),
-  );
-  const active = ranges[page];
+  const schedule = useRef<HTMLDivElement>(null);
+  const nextRow = useRef<HTMLTableRowElement>(null);
+
+  function showNextMatch() {
+    const container = schedule.current;
+    const row = nextRow.current;
+    if (!container || !row) return;
+    // Only move the schedule, leaving the event heading and tabs in place.
+    container.scrollTop = row.offsetTop - (container.clientHeight - row.offsetHeight) / 2;
+  }
+
+  useLayoutEffect(showNextMatch, []);
+
   return (
     <>
       <p className="event-scroll-note">Scroll for predictions, scores and times →</p>
       <div
-        className="event-scroll"
+        ref={schedule}
+        className="event-scroll match-scroll"
         tabIndex={0}
         role="region"
         aria-label="Match schedule"
@@ -149,10 +132,14 @@ function Matches({
             </tr>
           </thead>
           <tbody>
-            {active.map((game) => {
+            {games.map((game) => {
               const [id, red, blue, p, result] = game;
               return (
-                <tr key={id} className={game === next ? "featured" : ""}>
+                <tr
+                  key={id}
+                  ref={game === next ? nextRow : undefined}
+                  className={game === next ? "featured" : ""}
+                >
                   <th scope="row">
                     <div className="flex justify-between items-center">
                       <MatchPreview game={game} />
@@ -198,31 +185,6 @@ function Matches({
             })}
           </tbody>
         </table>
-      </div>
-      <div className="event-footer">
-        <span>
-          {active[0][0]}–{active[active.length - 1][0].replace(/^Q/, "")} of{" "}
-          {games.length}
-        </span>
-        {next &&
-          (active.includes(next) ? (
-            <MatchPreview game={next} action />
-          ) : (
-            <button
-              className="event-action font-sans"
-              onClick={() =>
-                setPage(ranges.findIndex((group) => group.includes(next)))
-              }
-            >
-              Jump to next match · {next[0]}
-            </button>
-          ))}
-        <RangeNav
-          name="Match ranges"
-          labels={labels}
-          page={page}
-          select={setPage}
-        />
       </div>
     </>
   );
@@ -324,7 +286,6 @@ export function EventView({
   bay: boolean;
 }) {
   const [tab, setTab] = useState(0);
-  const [page, setPage] = useState(bay ? 1 : 0);
   const completed = games.filter((g) => typeof g[4] !== "string");
   return (
     <>
@@ -385,7 +346,7 @@ export function EventView({
           className="pt-5 pb-10"
         >
           {i === 0 ? (
-            <Matches games={games} bay={bay} page={page} setPage={setPage} />
+            <Matches games={games} bay={bay} />
           ) : i === 1 ? (
             <Rankings standings={standings} />
           ) : tab === 2 ? (

@@ -71,3 +71,9 @@ Reconcile the season and event fixtures before treating the sample values as one
 - [x] Shade shared navigation and verify [both themes](screenshots/themes/navbar.png). Check and build passed.
 
 - [x] Remove footer hints on Matches, Rankings and Charts. Check and production build passed.
+
+- [x] Replace match ranges with scrolling. Verified all 45 Bay matches, sticky header, tab position, next-match navigation and previews on desktop and mobile. Check and build passed in a matching source copy.
+
+- [x] Removed the Matches footer. Verified desktop and mobile scrolling, previews, check and build.
+
+- [x] Add season picker across directories and profiles. Verified at 320–1440 px, including year changes, navigation, reload, return and clean-copy checks.

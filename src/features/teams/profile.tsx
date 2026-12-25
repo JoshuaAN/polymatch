@@ -49,7 +49,6 @@ export function Profile({ team: t }: { team: Team }) {
             <h1>
               {t.team} · {t.name}
             </h1>
-            <p className="mobile-season">2025 · Sample data</p>
           </div>
           <dl>
             {metrics.map(([label, value]) => (

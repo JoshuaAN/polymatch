@@ -163,21 +163,29 @@
   color: var(--color-surface);
   text-decoration: none;
 }
-.event-footer nav[aria-label="Match ranges"] button {
-  min-width: 94px;
+.match-scroll {
+  position: relative;
+  max-height: min(522px, 70dvh);
+  scroll-padding-top: 40px;
+}
+.schedule thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  box-shadow: inset 0 -1px var(--color-rule);
 }
 @media (max-width: 767px) {
-  .event-footer nav[aria-label="Match ranges"] button {
-    min-width: 0;
+  .match-scroll {
+    max-height: min(482px, 70dvh);
+    scroll-padding-left: 74px;
   }
   .schedule th:first-child {
     position: sticky;
     left: 0;
     background: var(--color-surface);
-    z-index: 1;
   }
-  .schedule tbody th:first-child {
-    background: var(--color-surface);
+  .schedule thead th:first-child {
+    z-index: 3;
   }
   .schedule .featured th:first-child {
     background: var(--color-selected);

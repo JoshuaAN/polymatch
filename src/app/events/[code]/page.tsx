@@ -30,7 +30,6 @@ export default async function EventPage(props: Props) {
           <h1>{event.name}</h1>
           <div className="event-meta">
             <p>
-              <span className="min-[841px]:hidden">2025 · Sample data · </span>
               {[
                 event.location,
                 bay ? "Qualifications" : event.dates,
