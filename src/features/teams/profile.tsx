@@ -1,9 +1,11 @@
+import { FinalScore } from "@/components/final-score";
 import Link from "next/link";
 import { DirectoryShell } from "@/components/directory-shell";
-import { Preview } from "@/components/preview";
+
 import { events } from "@/features/events/sample";
 import type { Team } from "./sample";
 import { played } from "./played";
+import { metric, signedChange, outcome } from "./format";
 import { Trend } from "./trend";
 import { trends } from "./trends";
 import "./profile.css";
@@ -14,8 +16,8 @@ export function Profile({ team: t }: { team: Team }) {
   const trend = trends[t.team];
   const metrics = [
     ["Global rank", "#" + t.rank],
-    ["EPA", t.epa.toFixed(1)],
-    ["W–L–T", t.record],
+    ["EPA", metric(t.epa)],
+    ["Record (W–L–T)", t.record],
     ["Matches", count],
   ];
   const history = played
@@ -26,71 +28,65 @@ export function Profile({ team: t }: { team: Team }) {
       ),
     }))
     .filter((e) => e.matches.length);
+  const covered = history.flatMap((event) =>
+    event.matches.map(([, red, , , r, b]) =>
+      outcome(red.includes(t.team), r, b),
+    ),
+  );
+  const conflict = ["Win", "Loss", "Tie"].some(
+    (result, i) =>
+      covered.filter((value) => value === result).length >
+      Number(t.record.split("–")[i]),
+  );
+  const change = signedChange(t.epa, trend.start[3]);
+  const last = trend.values.length * 2;
   return (
     <DirectoryShell
       title="Teams"
       summary={
-        <header className="grid min-h-[124px] gap-y-4 border-b border-rule bg-white px-4 py-5 md:pl-7 md:pr-[30px] xl:grid-cols-[46.4%_1fr] xl:pt-6">
-          <div className="xl:pr-5">
-            <div className="flex items-center justify-between font-mono text-muted">
-              <nav
-                aria-label="Breadcrumb"
-                className="flex items-center gap-3 text-sm font-medium leading-[18px]"
-              >
-                <Link href="/teams" className="text-primary hover:underline">
-                  Teams
-                </Link>
-                <span aria-hidden="true">/</span>
-                <span aria-current="page" className="font-semibold">
-                  Team {t.team}
-                </span>
-              </nav>
-              <span className="text-[10px] sm:text-xs md:hidden">
-                2025 · SAMPLE DATA
-              </span>
-            </div>
-            <h1 className="mt-[9px] text-[28px] font-bold leading-tight tracking-[-.035em] sm:text-4xl sm:leading-[44px]">
-              {t.name}
+        <header className="team-summary">
+          <div>
+            <nav aria-label="Breadcrumb">
+              <Link href="/teams" className="text-primary hover:underline">
+                Teams
+              </Link>{" "}
+              / 2025
+            </nav>
+            <h1>
+              {t.team} · {t.name}
             </h1>
           </div>
-          <dl className="flex justify-between text-right font-mono xl:grid xl:grid-cols-[minmax(max-content,84fr)_155fr_216fr_181fr] xl:pt-1">
+          <dl>
             {metrics.map(([label, value]) => (
               <div key={label}>
-                <dt className="whitespace-nowrap text-[10px] font-medium uppercase tracking-[.04em] text-muted sm:text-xs">
-                  {label}
-                </dt>
-                <dd
-                  className={`mt-1 text-base font-semibold sm:text-[28px] sm:leading-9 xl:mt-2.5 ${label === "EPA" ? "text-primary" : ""}`}
-                >
-                  {value}
-                </dd>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+                {label === "EPA" && change !== "—" && (
+                  <dd className="delta">{change} since season start</dd>
+                )}
               </div>
             ))}
           </dl>
         </header>
       }
     >
-      <div className="grid xl:grid-cols-[62.75%_1fr] border-b border-rule">
-        <section className="min-w-0 px-4 md:px-7 pt-6 pb-6 xl:border-r border-rule">
-          <div className="profile-title">
-            <h2>EPA by match</h2>
-            <span>2025 / THROUGH M{trend.values.length * 2}</span>
-          </div>
-          <p className="text-[13px] text-muted font-mono mt-3">
-            Season trend　 /　 Every second match
+      <div className="performance">
+        <section>
+          <h2>EPA by match</h2>
+          <p>
+            {count} matches · EPA sampled every second match through M{last}
           </p>
           <Trend values={trend.values} />
         </section>
-        <section className="px-4 md:px-7 pt-6 pb-6">
-          <div className="profile-title">
-            <h2>Scoring statistics</h2>
-            <span>Expected points added</span>
-          </div>
-          <table className="profile-table phases mt-8">
+        <section>
+          <h2>Scoring breakdown</h2>
+          <table className="profile-table phases">
             <thead>
               <tr>
-                {["Phase", "Now", "Start", "Change"].map((h) => (
-                  <th key={h}>{h}</th>
+                {["Phase", "Current", "Start", "Change"].map((label) => (
+                  <th scope="col" key={label}>
+                    {label}
+                  </th>
                 ))}
               </tr>
             </thead>
@@ -102,11 +98,9 @@ export function Profile({ team: t }: { team: Team }) {
                     <th scope="row">
                       {["Auto", "Teleop", "Endgame", "Total EPA"][i]}
                     </th>
-                    <td>{value.toFixed(1)}</td>
-                    <td>{start.toFixed(1)}</td>
-                    <td className="text-[#007566]">
-                      {(value >= start ? "+" : "") + (value - start).toFixed(1)}
-                    </td>
+                    <td>{metric(value)}</td>
+                    <td>{metric(start)}</td>
+                    <td>{signedChange(value, start)}</td>
                   </tr>
                 );
               })}
@@ -114,54 +108,41 @@ export function Profile({ team: t }: { team: Team }) {
           </table>
         </section>
       </div>
-      <div className="px-4 md:pl-7 md:pr-[30px] pb-14">
+      <div className="match-history">
         {!full && (
-          <p className="py-6 text-muted">
-            {history.length
-              ? "Only matches included in the sample schedule are shown."
-              : "No played matches are available for this sample team."}
+          <p className="coverage">
+            {covered.length} of {count} season matches in the sample schedule.
+            {conflict && " The sample results conflict with the season record."}
           </p>
         )}
         {history.map(({ code, finish, matches }) => {
           const event = events.find((e) => e.code === code)!;
           const results = matches.map(([, red, , , r, b]) =>
-            r === b ? "Tie" : red.includes(t.team) === r > b ? "Win" : "Loss",
+            outcome(red.includes(t.team), r, b),
           );
           const record = ["Win", "Loss", "Tie"]
             .map((v) => results.filter((r) => r === v).length)
             .join("–");
           return (
-            <section
-              key={code}
-              className="border-t-2 border-[#a9b8c7] mb-10 last:mb-0"
-            >
-              <header className="flex items-center gap-3 min-h-[81px] py-2">
-                <div className="mr-auto">
-                  <h2 className="font-bold text-lg sm:text-[22px]">
-                    {event.name}
-                  </h2>
-                  <p className="text-muted text-sm mt-1 whitespace-pre-wrap">
-                    {event.dates} / {(full && finish) || event.status}
+            <section key={code}>
+              <header>
+                <div>
+                  <h2>{event.name}</h2>
+                  <p>
+                    {event.dates} · {(full && finish) || event.status}
                   </p>
                 </div>
-                {code === "CABAY" && (
-                  <Preview
-                    className="text-primary underline text-sm whitespace-nowrap"
-                    label={"View event " + event.name}
-                    title={event.name}
-                    details={[
-                      ["Location", event.location],
-                      ["Dates", event.dates],
-                      ["Status", event.status],
-                    ]}
-                  >
-                    View event
-                  </Preview>
-                )}
-                <div className="font-mono text-right sm:w-[14%] sm:pr-5">
-                  <p className="text-xs text-muted">W–L–T</p>
-                  <p className="font-semibold sm:text-[21px]">{record}</p>
+                <div className="event-record">
+                  <span>Event W–L–T</span>
+                  <strong>{record}</strong>
                 </div>
+                <Link
+                  className="text-primary hover:underline"
+                  href={`/events/${code}`}
+                  aria-label={"View event " + event.name}
+                >
+                  View event
+                </Link>
               </header>
               <div
                 className="overflow-x-auto"
@@ -175,22 +156,21 @@ export function Profile({ team: t }: { team: Team }) {
                     scores
                   </caption>
                   <colgroup>
-                    {[10.6, 21, 19.2, 25.7, 12.5, 11].map((width, i) => (
+                    {[8, 20, 20, 26, 16, 10].map((width, i) => (
                       <col key={i} style={{ width: width + "%" }} />
                     ))}
                   </colgroup>
                   <thead>
                     <tr>
                       <th>Match</th>
-                      <th>Red alliance</th>
-                      <th>Blue alliance</th>
                       <th>
-                        <div className="flex justify-between">
-                          <span className="text-[#b82a39]">Red win %</span>
-                          <span className="text-primary">Blue win %</span>
-                        </div>
+                        <span className="red-side">Red</span> alliance
                       </th>
-                      <th>Red – Blue</th>
+                      <th>
+                        <span className="blue-side">Blue</span> alliance
+                      </th>
+                      <th>Predicted win %</th>
+                      <th>Final · Red – Blue</th>
                       <th>{t.team} result</th>
                     </tr>
                   </thead>
@@ -200,11 +180,13 @@ export function Profile({ team: t }: { team: Team }) {
                         <th scope="row">{id}</th>
                         {[red, blue].map((side, j) => (
                           <td key={j}>
-                            <div className="flex justify-between">
+                            <div className="alliance">
                               {side.map((n) => (
                                 <span
                                   key={n}
-                                  className={`w-11 text-center py-0.5 ${n === t.team ? "bg-[#c2f0e3] text-[#004a40] font-semibold" : ""}`}
+                                  className={
+                                    n === t.team ? "viewed" : undefined
+                                  }
                                 >
                                   {n}
                                 </span>
@@ -213,23 +195,28 @@ export function Profile({ team: t }: { team: Team }) {
                           </td>
                         ))}
                         <td>
-                          <div className="flex items-center gap-3">
-                            <span className="text-[#b82a39] w-10 text-center">
+                          <div className="forecast">
+                            <span className="red-side">
+                              <span className="sr-only">Red </span>
                               {chance}%
                             </span>
-                            <span aria-hidden className="flex-1 h-2 bg-primary">
+                            <span
+                              aria-hidden
+                              className="flex-1 h-2 rounded-sm overflow-hidden bg-primary"
+                            >
                               <span
                                 className="block h-full bg-[#bc3345] border-r-2 border-white"
                                 style={{ width: chance + "%" }}
                               />
                             </span>
-                            <span className="text-primary w-10 text-center">
+                            <span className="blue-side">
+                              <span className="sr-only">Blue </span>
                               {100 - chance}%
                             </span>
                           </div>
                         </td>
                         <td>
-                          {r} – {b}
+                          <FinalScore red={r} blue={b} />
                         </td>
                         <td
                           className={

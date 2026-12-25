@@ -36,3 +36,5 @@ Use the event schedule’s red and blue win percentages and proportional bars fo
 ## Teams directory pagination
 
 Show ten teams per page. Place the visible range, total, Previous, numbered pages and Next at the bottom right. Highlight the current page and disable navigation beyond the first or last page.
+
+Events combines week, country, state or province, and district with global search. Country limits the state options. Clear filters preserves search. The illustrative 2025 snapshot uses its own start dates with [FIRST week numbering](https://frc-events.firstinspires.org/2025/Events/EventList?filter=week2) and a separate Championship option. District membership is sample metadata, independent of host location.

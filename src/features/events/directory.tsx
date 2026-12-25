@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   createColumnHelper,
   createPaginatedRowModel,
@@ -18,8 +18,25 @@ import {
 } from "@/features/search/global-search";
 import { Button } from "@/components/ui/controls";
 import { Pagination } from "@/components/pagination";
-import { Preview } from "@/components/preview";
-import { events } from "./sample";
+import { DirectoryRow } from "@/components/directory-row";
+import Link from "next/link";
+import { Filter } from "@/components/directory-filter";
+import { directoryEvents as events } from "./sample";
+
+const fields = ["week", "country", "state", "district"] as const;
+const emptyFilters = { week: "", country: "", state: "", district: "" };
+
+function choices(field: (typeof fields)[number], country: string) {
+  const values = events
+    .filter((e) => field !== "state" || !country || e.country === country)
+    .map((e) => e[field])
+    .filter(Boolean);
+  const sorted = [...new Set(values)].sort((a, b) =>
+    a === "Championship" ? 1 : b === "Championship" ? -1 : a.localeCompare(b)
+  );
+  return Object.fromEntries(sorted.map((value) => [value, value]));
+}
+
 const features = tableFeatures({
   rowSortingFeature,
   rowPaginationFeature,
@@ -40,10 +57,14 @@ const initialState = {
 };
 export function EventsDirectory() {
   const { query, apply } = useDirectorySearch();
+  const [filters, setFilters] = useState(emptyFilters);
   const data = useMemo(() => {
     const term = query.trim().toLowerCase();
-    return events.filter((e) => eventMatches(e, term));
-  }, [query]);
+    return events.filter((e) =>
+      fields.every((key) => !filters[key] || e[key] === filters[key]) &&
+      eventMatches(e, term)
+    );
+  }, [query, filters]);
   const table = useTable({
     features,
     data,
@@ -54,15 +75,50 @@ export function EventsDirectory() {
     autoResetPageIndex: true,
   });
   const { pageIndex, pageSize } = table.state.pagination;
+  function change(next: typeof filters) {
+    if (next.state && !(next.state in choices("state", next.country))) {
+      next = { ...next, state: "" };
+    }
+    setFilters(next);
+    table.setPageIndex(0);
+  }
+  function reset() {
+    apply("");
+    change(emptyFilters);
+  }
   return (
     <section
       className="px-4 md:pl-7 md:pr-[30px] pt-8 pb-10"
       aria-label="Event directory"
     >
+      <div className="directory-heading">
+        <h1>Events</h1>
+        <span role="status">
+          {data.length} {data.length === 1 ? "event" : "events"}
+        </span>
+      </div>
       <AppliedSearch />
+      <div className="directory-filters event-filters">
+        {fields.map((key) => (
+          <Filter
+            key={key}
+            label={key}
+            value={filters[key]}
+            options={choices(key, filters.country)}
+            onChange={(value) => change({ ...filters, [key]: value })}
+          />
+        ))}
+        {Object.values(filters).some(Boolean) && (
+          <Button className="justify-self-start h-10 px-2 rounded-control"
+            onClick={() => change(emptyFilters)}>
+            Clear filters
+          </Button>
+        )}
+      </div>
+      <p className="scroll-note">Scroll for dates and status →</p>
 
       <div
-        className="overflow-x-auto"
+        className="directory-scroll"
         role="region"
         aria-label="Events"
         tabIndex={0}
@@ -70,8 +126,8 @@ export function EventsDirectory() {
         <table className="rankings events">
           <caption className="sr-only">2025 events, sample data</caption>
           <colgroup>
-            {[38, 26, 18, 18].map((width, i) => (
-              <col key={i} style={{ width: width + "%" }} />
+            {columns.map((_, i) => (
+              <col key={i} />
             ))}
           </colgroup>
           <thead>
@@ -97,7 +153,7 @@ export function EventsDirectory() {
                           h.column.toggleSorting();
                         }}
                         type="button"
-                        className="uppercase tracking-[.03em] hover:text-primary h-full"
+                        className="hover:text-primary h-full"
                       >
                         <table.FlexRender header={h} />
                         {direction && (
@@ -116,20 +172,11 @@ export function EventsDirectory() {
             {table.getRowModel().rows.map((row) => {
               const e = row.original;
               return (
-                <tr key={e.code}>
+                <DirectoryRow key={e.code}>
                   <td>
-                    <Preview
-                      label={`View ${e.name}`}
-                      title={e.name}
-                      details={[
-                        ["Location", e.location],
-                        ["Dates", e.dates],
-                        ["Status", e.status],
-                      ]}
-                      className="team-link"
-                    >
+                    <Link href={`/events/${e.code}`} className="team-link">
                       {e.name}
-                    </Preview>
+                    </Link>{" "}
                   </td>
                   <td>{e.location}</td>
                   <td>{e.dates}</td>
@@ -140,7 +187,7 @@ export function EventsDirectory() {
                   >
                     {e.status}
                   </td>
-                </tr>
+                </DirectoryRow>
               );
             })}
           </tbody>
@@ -150,11 +197,10 @@ export function EventsDirectory() {
         <div className="py-16 px-4">
           <h2 className="text-[23px] font-bold">No matching events</h2>
           <p className="text-muted my-5">
-            Check the event name, code or location, or clear the search to see
-            all events.
+            Try another search or change your filters.
           </p>
-          <Button className="underline" onClick={() => apply("")}>
-            Clear search
+          <Button className="underline" onClick={reset}>
+            Clear search and filters
           </Button>
         </div>
       )}

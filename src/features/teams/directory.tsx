@@ -18,8 +18,10 @@ import {
   teamMatches,
 } from "@/features/search/global-search";
 import { Button } from "@/components/ui/controls";
-import { Filter } from "./filter";
+import { metric } from "./format";
+import { Filter } from "@/components/directory-filter";
 import { Pagination } from "@/components/pagination";
+import { DirectoryRow } from "@/components/directory-row";
 import Link from "next/link";
 import { teams, type Team } from "./sample";
 
@@ -55,10 +57,10 @@ const columns = helper.columns([
   helper.accessor("rank", { header: "Global", sortDescFirst: false }),
   helper.accessor("team", { header: "Team", sortDescFirst: false }),
   helper.accessor("name", { header: "Name", sortFn: "text" }),
+  helper.accessor("epa", { header: "EPA" }),
   helper.accessor("auto", { header: "Auto" }),
   helper.accessor("teleop", { header: "Teleop" }),
   helper.accessor("endgame", { header: "Endgame" }),
-  helper.accessor("epa", { header: "EPA" }),
   helper.accessor("record", { header: "W–L–T", sortFn: "alphanumeric" }),
 ]);
 
@@ -103,6 +105,13 @@ export function TeamsDirectory() {
       className="px-4 md:pl-7 md:pr-[30px] pt-8 pb-10"
       aria-label="Team rankings"
     >
+      <div className="directory-heading">
+        <h1>Team rankings</h1>
+        <span role="status">
+          {data.length} {data.length === 1 ? "team" : "teams"}
+          {district || state || query ? " · Global ranks retained" : ""}
+        </span>
+      </div>
       <AppliedSearch />
       <div className="directory-filters">
         <Filter
@@ -117,23 +126,29 @@ export function TeamsDirectory() {
           value={state}
           onChange={(state) => change({ ...filters, state })}
         />
-        <Button className="justify-self-start h-11 mr-0.5" onClick={reset}>
-          Clear filters
-        </Button>
+        {(district || state || query) && (
+          <Button
+            className="justify-self-start h-10 px-2 rounded-control"
+            onClick={reset}
+          >
+            Clear filters
+          </Button>
+        )}
       </div>
+      <p className="scroll-note">Scroll for scoring details and record →</p>
       <div
-        className="overflow-x-auto mt-[39px]"
+        className="directory-scroll"
         role="region"
-        aria-label="Ranked teams"
+        aria-label="Ranked teams, scroll for scoring details and record"
         tabIndex={0}
       >
-        <table className="rankings">
+        <table className="rankings team-grid">
           <caption className="sr-only">
             2025 global team rankings, sample data
           </caption>
           <colgroup>
-            {[10, 8, 27, 10, 10, 11, 9, 15].map((width, i) => (
-              <col key={i} style={{ width: width + "%" }} />
+            {columns.map((_, i) => (
+              <col key={i} />
             ))}
           </colgroup>
           <thead>
@@ -159,7 +174,7 @@ export function TeamsDirectory() {
                           h.column.toggleSorting();
                         }}
                         type="button"
-                        className="uppercase tracking-[.03em] hover:text-primary h-full"
+                        className="hover:text-primary h-full"
                       >
                         <table.FlexRender header={h} />
                         {direction && (
@@ -178,7 +193,7 @@ export function TeamsDirectory() {
             {table.getRowModel().rows.map((row) => {
               const t = row.original;
               return (
-                <tr key={t.team}>
+                <DirectoryRow key={t.team}>
                   <td>#{t.rank}</td>
                   <td>
                     <Link
@@ -190,11 +205,11 @@ export function TeamsDirectory() {
                     </Link>
                   </td>
                   <td className="team-name">{t.name}</td>
-                  {[t.auto, t.teleop, t.endgame, t.epa].map((v, i) => (
-                    <td key={i}>{v.toFixed(1)}</td>
+                  {[t.epa, t.auto, t.teleop, t.endgame].map((v, i) => (
+                    <td key={i}>{metric(v)}</td>
                   ))}
                   <td>{t.record}</td>
-                </tr>
+                </DirectoryRow>
               );
             })}
           </tbody>

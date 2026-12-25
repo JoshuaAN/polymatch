@@ -48,3 +48,36 @@ export const events = rows.map(([start, name, code, location, dates, status]) =>
   status,
   start,
 }));
+
+// Metadata for the illustrative season, keyed by event rather than host state.
+const districtByCode: Record<string, string> = {
+  TXCMP: "FIRST in Texas",
+  MICMP: "FIRST in Michigan",
+  NECMP: "New England",
+  ONCMP: "Ontario",
+  ONWA: "Ontario",
+  OROSF: "Pacific Northwest",
+};
+
+const states: Record<string, string> = {
+  AZ: "Arizona", BC: "British Columbia", CA: "California", CO: "Colorado",
+  FL: "Florida", HI: "Hawaii", ID: "Idaho", IL: "Illinois", KS: "Kansas",
+  MA: "Massachusetts", MI: "Michigan", NV: "Nevada", NY: "New York",
+  OH: "Ohio", OK: "Oklahoma", ON: "Ontario", OR: "Oregon", TX: "Texas",
+  UT: "Utah", WI: "Wisconsin",
+};
+
+export const directoryEvents = events.map((event) => {
+  const state = event.location.split(", ").at(-1)!;
+  // Monday starts of the competition weeks represented in this 2025 snapshot.
+  const weeks = ["2025-03-03", "2025-03-10", "2025-03-17", "2025-03-24",
+    "2025-03-31", "2025-04-07"];
+  const week = weeks.findLastIndex((date) => event.start >= date) + 2;
+  return {
+    ...event,
+    week: event.code === "CMPTX" ? "Championship" : `Week ${week}`,
+    country: state === "BC" || state === "ON" ? "Canada" : "United States",
+    state: states[state],
+    district: districtByCode[event.code] ?? "",
+  };
+});

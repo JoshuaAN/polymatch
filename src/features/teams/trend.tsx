@@ -10,7 +10,7 @@ export function Trend({ values }: { values: number[] }) {
   const last = values.length - 1;
   const max = Math.ceil((Math.max(...values) + 1) / 2) * 2;
   const host = useRef<HTMLDivElement>(null);
-  const [index, setIndex] = useState(Math.min(13, last));
+  const [index, setIndex] = useState(last);
   const chart = useRef<ReturnType<typeof init> | null>(null);
   useEffect(() => {
     const el = host.current!;
@@ -25,10 +25,10 @@ export function Trend({ values }: { values: number[] }) {
     };
   }, []);
   useEffect(() => {
-    const font = getComputedStyle(host.current!).getPropertyValue("--plex");
+    const font = getComputedStyle(host.current!).getPropertyValue("--inter");
     chart.current?.setOption({
       animation: false,
-      grid: { left: 41, right: 25, top: 32, bottom: 43 },
+      grid: { left: 34, right: 22, top: 12, bottom: 32 },
       textStyle: { fontFamily: font, color: "#506478", fontWeight: 500 },
       xAxis: {
         type: "category",
@@ -37,30 +37,34 @@ export function Trend({ values }: { values: number[] }) {
         axisTick: { show: false },
         axisLine: { show: false },
         axisLabel: {
-          margin: 14,
-          interval: (i: number) => [0, 3, 6, 9, 13, last].includes(i),
+          margin: 10,
+          interval: (i: number) =>
+            [0, 0.25, 0.5, 0.75, 1].some(
+              (step) => Math.round(last * step) === i,
+            ),
           color: (_: string, i: number) =>
             i === index ? "#0057ba" : "#506478",
           hideOverlap: true,
         },
-        splitLine: { show: true, interval: 0, lineStyle: { color: "#d6e0ec" } },
+        splitLine: { show: false },
       },
       yAxis: {
         min: max - 10,
         max,
         interval: 2,
         axisLabel: { margin: 12 },
-        splitLine: { lineStyle: { color: "#c7d1dc" } },
+        splitLine: { lineStyle: { color: "#e2e9ef" } },
       },
       series: [
         {
           type: "line",
           silent: true,
           symbol: "circle",
-          symbolSize: 5,
+          symbolSize: (_: number, params: { dataIndex: number }) =>
+            params.dataIndex === last ? 9 : 0,
           showAllSymbol: true,
           color: "#0057ba",
-          lineStyle: { width: 3 },
+          lineStyle: { width: 2.5 },
           data: values,
         },
       ],
@@ -69,17 +73,11 @@ export function Trend({ values }: { values: number[] }) {
   const percent = (index / last) * 100;
   const label = `M${(index + 1) * 2}   ${values[index].toFixed(1)} EPA`;
   return (
-    <div className="relative focus-within:outline-2 focus-within:outline-primary h-[260px] md:-mr-0.5 mt-[5px]">
+    <div className="trend relative focus-within:outline-2 focus-within:outline-primary">
       <div className="absolute inset-0" ref={host} aria-hidden />
-      <div className="absolute top-8 bottom-[43px] left-[41px] right-[25px]">
+      <div className="absolute top-3 bottom-8 left-[34px] right-[22px]">
         <div
-          className="absolute inset-0"
-          style={{
-            background: `repeating-linear-gradient(to right,transparent 0 calc(100% / ${last * 2} - 1px),#c7d1dc55 calc(100% / ${last * 2} - 1px) calc(100% / ${last * 2}))`,
-          }}
-        />
-        <div
-          className="absolute h-full w-px bg-primary"
+          className="marker absolute h-full w-px bg-primary/40"
           style={{ left: percent + "%" }}
         >
           <span
@@ -88,13 +86,20 @@ export function Trend({ values }: { values: number[] }) {
           />
         </div>
         <output
-          className="absolute -top-[13px] whitespace-pre bg-primary text-white font-mono text-sm font-semibold px-4 py-[5px]"
-          style={{ left: `clamp(0px,calc(${percent}% - 76px),100% - 150px)` }}
+          className="marker absolute whitespace-pre bg-navy text-white text-xs font-semibold py-1.5 text-center rounded-md w-[124px]"
+          style={{
+            left: `clamp(0px,calc(${percent}% - 62px),100% - 124px)`,
+            top: max - values[index] < 4 ? "70%" : "6%",
+          }}
         >
           {label}
         </output>
         <input
           type="range"
+          onPointerLeave={(e) => {
+            if (!e.currentTarget.matches(":focus")) setIndex(last);
+          }}
+          onBlur={() => setIndex(last)}
           min={0}
           max={last}
           value={index}

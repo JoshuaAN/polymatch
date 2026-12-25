@@ -1,0 +1,126 @@
+.event-table {
+  width: 100%;
+  table-layout: fixed;
+  font: 500 15px var(--plex);
+  white-space: nowrap;
+  text-align: left;
+}
+.schedule {
+  min-width: 1000px;
+}
+.standings {
+  min-width: 650px;
+}
+.event-table tr {
+  border-bottom: 1px solid var(--color-rule);
+}
+.event-table :is(td, th) {
+  height: 55px;
+  padding: 0 1.5%;
+}
+.event-table thead th {
+  height: 41px;
+  background: #e6ecf2;
+  font-size: 13px;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+.event-table :is(td, th):last-child {
+  text-align: right;
+  padding-right: 2%;
+}
+.event-table .featured {
+  background: #dfedfc;
+}
+.event-table .featured th :is(button, a) {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.event-table tbody tr:hover {
+  background: #edf3fa;
+}
+.event-table .featured:hover {
+  background: #d4e6f9;
+}
+.schedule :is(td, th):nth-child(5) {
+  padding-left: 3.5%;
+}
+.schedule :is(td, th):nth-child(4) {
+  padding-right: 1.4%;
+}
+.schedule td:last-child {
+  color: var(--color-muted);
+}
+.standings td:nth-child(4) {
+  padding-right: 2.7%;
+}
+.standings td:nth-child(4) > div {
+  height: 7px;
+}
+.event-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--color-muted);
+  font: 500 14px var(--plex);
+  gap: 12px 7%;
+  margin-top: 16px;
+}
+.event-footer > span {
+  min-width: 15%;
+}
+.event-footer > p {
+  margin-left: -2%;
+}
+.event-action {
+  color: var(--color-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600;
+}
+.event-action:hover {
+  background: #e3edf9;
+}
+@media (max-width: 767px) {
+  .event-footer > p {
+    margin-left: 0;
+  }
+  .event-footer nav {
+    gap: 0;
+  }
+  .event-footer nav button {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+}
+
+.event-action[aria-current="page"] {
+  background: #deebfa;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.event-footer nav[aria-label="Match ranges"] button {
+  min-width: 94px;
+}
+@media (max-width: 767px) {
+  .event-footer nav[aria-label="Match ranges"] button {
+    min-width: 0;
+  }
+  .event-footer > p {
+    margin-left: 0;
+  }
+  .schedule th:first-child {
+    position: sticky;
+    left: 0;
+    background: #e6ecf2;
+    z-index: 1;
+  }
+  .schedule tbody th:first-child {
+    background: #f8fafc;
+  }
+  .schedule .featured th:first-child {
+    background: #dfedfc;
+  }
+}

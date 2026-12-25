@@ -17,8 +17,8 @@ export function Pagination({
     <nav aria-label={label} className="pagination">
       <span
         role="status"
-        style={{ marginRight: pageCount > 1 ? 17 : 0 }}
-        className="font-mono text-[13px] font-medium text-muted "
+
+        className="text-[13px] font-medium text-muted"
       >
         {total
           ? pageIndex * pageSize +
